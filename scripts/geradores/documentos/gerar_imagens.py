@@ -1,7 +1,10 @@
 """Converte notas (PDF, 200 dpi) e recibos (HTML) em PNG limpo e foto simulada e grava imagens/metadados.json.
 
-Uso (em dados/sinteticos/documentos_sinteticos):
-  python3 ../../../scripts/geradores/documentos/gerar_imagens.py . [--semente 42] [--dpi 200] [--sem-foto] [--tipos nfe nfce nfse recibo]
+Uso:
+  em dados/sinteticos/notas_fiscais:
+    python3 ../../../scripts/geradores/documentos/gerar_imagens.py . [--semente 42] [--dpi 200] [--sem-foto] [--tipos nfe nfce nfse]
+  em dados/sinteticos/recibos:
+    python3 ../../../scripts/geradores/documentos/gerar_imagens.py . --tipos recibo [--semente 42] [--sem-foto]
 Requer pymupdf, playwright (com chromium), pillow e numpy.
 """
 import argparse
@@ -47,22 +50,27 @@ def main():
     ap.add_argument("--semente", type=int, default=42)
     ap.add_argument("--dpi", type=int, default=200)
     ap.add_argument("--sem-foto", action="store_true")
-    ap.add_argument("--tipos", nargs="+", default=TIPOS, choices=TIPOS)
+    ap.add_argument("--tipos", nargs="+", default=TIPOS[:3], choices=TIPOS)
     args = ap.parse_args()
 
     base = args.base
+    so_recibo = args.tipos == ["recibo"]
+    if "recibo" in args.tipos and not so_recibo:
+        ap.error("recibos ficam em outra pasta: rode --tipos recibo em dados/sinteticos/recibos")
     rng = random.Random(args.semente)
     metadados = {}
     for tipo in args.tipos:
-        pasta_png = base / "imagens" / tipo / "png"
-        pasta_foto = base / "imagens" / tipo / "foto"
+        # notas_fiscais/imagens/<tipo>/{png,foto}; recibos/imagens/{png,foto}
+        pasta_imagens = base / "imagens" if so_recibo else base / "imagens" / tipo
+        pasta_png = pasta_imagens / "png"
+        pasta_foto = pasta_imagens / "foto"
         pasta_png.mkdir(parents=True, exist_ok=True)
         if not args.sem_foto:
             pasta_foto.mkdir(parents=True, exist_ok=True)
 
         itens = []
         if tipo == "recibo":
-            pngs = htmls_para_png(sorted((base / tipo / "html").glob("*.html")), pasta_png)
+            pngs = htmls_para_png(sorted((base / "html").glob("*.html")), pasta_png)
             paginas = {p.stem: 1 for p in pngs}
         else:
             pngs, paginas = [], {}
@@ -85,7 +93,10 @@ def main():
 
     caminho = base / "imagens" / "metadados.json"
     anteriores = json.loads(caminho.read_text("utf-8")) if caminho.exists() else {}
-    anteriores.update({"semente": args.semente, "dpi_pdf": args.dpi, **metadados})
+    if so_recibo:
+        anteriores.update({"semente": args.semente, "imagens": metadados["recibo"]})
+    else:
+        anteriores.update({"semente": args.semente, "dpi_pdf": args.dpi, **metadados})
     caminho.write_text(json.dumps(anteriores, ensure_ascii=False, indent=2), encoding="utf-8")
 
 

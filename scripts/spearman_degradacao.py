@@ -41,14 +41,14 @@ MODELOS = [("nfe", "NF-e"), ("nfce", "NFC-e"), ("nfse", "NFS-e"),
 
 def carregar_degradacao(dataset: Path):
     graus = {}
-    boletos = json.loads((dataset / "boletos_sinteticos/imagens/metadados.json")
-                         .read_text(encoding="utf-8"))
-    for meta in boletos["imagens"]:
-        graus[("boleto", meta["id"])] = meta["foto_degradacao"]
-    docs = json.loads((dataset / "documentos_sinteticos/imagens/metadados.json")
-                      .read_text(encoding="utf-8"))
-    for tipo in ("nfe", "nfce", "nfse", "recibo"):
-        for meta in docs[tipo]:
+    for tipo, pasta in (("boleto", "boletos"), ("recibo", "recibos")):
+        meta_pasta = json.loads((dataset / pasta / "imagens/metadados.json").read_text(encoding="utf-8"))
+        for meta in meta_pasta["imagens"]:
+            graus[(tipo, meta["id"])] = meta["foto_degradacao"]
+    notas = json.loads((dataset / "notas_fiscais/imagens/metadados.json")
+                       .read_text(encoding="utf-8"))
+    for tipo in ("nfe", "nfce", "nfse"):
+        for meta in notas[tipo]:
             graus[(tipo, meta["id"])] = meta["foto_degradacao"]
     return graus
 

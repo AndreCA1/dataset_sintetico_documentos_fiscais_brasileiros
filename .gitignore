@@ -5,8 +5,10 @@ __pycache__/
 impressao/
 
 # Imagens: distribuídas nos zips do release v1.0 (ver README)
-dados/sinteticos/boletos_sinteticos/imagens/png/
-dados/sinteticos/boletos_sinteticos/imagens/foto/
-dados/sinteticos/documentos_sinteticos/imagens/*/png/
-dados/sinteticos/documentos_sinteticos/imagens/*/foto/
+dados/sinteticos/boletos/imagens/png/
+dados/sinteticos/boletos/imagens/foto/
+dados/sinteticos/notas_fiscais/imagens/*/png/
+dados/sinteticos/notas_fiscais/imagens/*/foto/
+dados/sinteticos/recibos/imagens/png/
+dados/sinteticos/recibos/imagens/foto/
 dados/fotos_reais/fotos/

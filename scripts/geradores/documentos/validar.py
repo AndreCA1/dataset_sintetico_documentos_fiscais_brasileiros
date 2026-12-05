@@ -1,6 +1,7 @@
 """Valida notas e recibos contra o gabarito: campos no documento, DV da chave, totais e código de barras.
 
-Uso: python3 ../../../scripts/geradores/documentos/validar.py .
+Uso (em dados/sinteticos/notas_fiscais ou dados/sinteticos/recibos):
+  python3 ../../../scripts/geradores/documentos/validar.py .
 Requer pymupdf e pyzbar.
 """
 import html as htmlmod
@@ -81,7 +82,8 @@ def ler_barras(base: Path):
 def main(base: Path) -> int:
     problemas = []
     for tipo in ("nfe", "nfce", "nfse", "recibo"):
-        arq = base / tipo / "gabarito.json"
+        pasta = base if tipo == "recibo" else base / tipo  # recibos/ guarda o gabarito na raiz
+        arq = pasta / "gabarito.json"
         if not arq.exists():
             continue
         docs = json.loads(arq.read_text("utf-8"))["documentos"]
@@ -89,10 +91,10 @@ def main(base: Path) -> int:
         for d in docs:
             erro = lambda m: problemas.append(f"{d['id']}: {m}")  # noqa: E731
             if tipo == "recibo":
-                txt = texto_html(base / tipo / d["arquivo_html"])
+                txt = texto_html(pasta / d["arquivo_html"])
                 esperados = campos_recibo(d)
             else:
-                txt = texto_pdf(base / tipo / d["arquivo_pdf"])
+                txt = texto_pdf(pasta / d["arquivo_pdf"])
                 esperados = campos_nota(tipo, d)
                 if tipo != "nfse":
                     ch = d["chave_acesso"]
@@ -109,7 +111,8 @@ def main(base: Path) -> int:
                 if normalizar(valor) not in txt:
                     erro(f"campo '{campo}' ({valor}) não encontrado no documento")
         print(f"{tipo}: {len(docs)} documentos verificados, {len(problemas) - n_antes} problema(s)")
-    ler_barras(base)
+    if (base / "nfe" / "gabarito.json").exists():
+        ler_barras(base)
     for p in problemas:
         print("  -", p)
     return 1 if problemas else 0

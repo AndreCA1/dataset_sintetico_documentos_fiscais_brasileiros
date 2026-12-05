@@ -2,7 +2,7 @@
 
 As notas não são assinadas nem autorizadas; o PDF identifica o documento como sintético.
 
-Uso (em dados/sinteticos/documentos_sinteticos):
+Uso (em dados/sinteticos/notas_fiscais):
   python3 ../../../scripts/geradores/documentos/gerar_notas.py . [--quantidade 50] [--semente 42] [--tipos nfe nfce nfse]
 Requer brazilfiscalreport.
 """

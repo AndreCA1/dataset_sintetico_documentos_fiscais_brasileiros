@@ -1,6 +1,6 @@
 """Converte os boletos HTML em PNG limpo e foto simulada e grava imagens/metadados.json.
 
-Uso (em dados/sinteticos/boletos_sinteticos):
+Uso (em dados/sinteticos/boletos):
   python3 ../../../scripts/geradores/boletos/gerar_imagens.py . [--semente 42] [--escala 2] [--sem-foto] [--com-instrucoes]
 Requer playwright (com chromium), pillow e numpy.
 """
@@ -137,7 +137,7 @@ def simular_foto(png: Path, destino: Path, rng: random.Random) -> dict:
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("base", type=Path, help="pasta boletos_sinteticos (contém html/ e gabarito.json)")
+    ap.add_argument("base", type=Path, help="pasta boletos (contém html/ e gabarito.json)")
     ap.add_argument("--semente", type=int, default=42)
     ap.add_argument("--escala", type=float, default=2.0, help="fator de resolução da captura (2 = ~1588 px de largura)")
     ap.add_argument("--sem-foto", action="store_true", help="gera apenas os PNGs limpos")

@@ -1,6 +1,6 @@
 """Gera recibos sintéticos (HTML, três estilos) com lançamento contábil e o gabarito.
 
-Uso (em dados/sinteticos/documentos_sinteticos):
+Uso (em dados/sinteticos/recibos):
   python3 ../../../scripts/geradores/documentos/gerar_recibos.py . [--quantidade 50] [--semente 42]
 Requer num2words.
 """
@@ -174,7 +174,7 @@ def main():
     args = ap.parse_args()
 
     g = Gerador(args.semente + 4000)
-    pasta = args.base / "recibo"
+    pasta = args.base
     (pasta / "html").mkdir(parents=True, exist_ok=True)
     estilos = ["classico", "moderno", "talao"]
     docs = []

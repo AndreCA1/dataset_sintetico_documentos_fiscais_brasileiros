@@ -80,20 +80,20 @@ CAMPOS = {
 
 
 def carregar_dataset(raiz: Path):
-    bases = {"boleto": (raiz / "boletos_sinteticos", "imagens", "boletos",
-                        lambda b: b / "gabarito.json")}
-    for tipo in ("nfe", "nfce", "nfse", "recibo"):
-        bases[tipo] = (raiz / "documentos_sinteticos", tipo, "documentos",
-                       lambda b, t=tipo: b / t / "gabarito.json")
-    meta_docs = json.loads((raiz / "documentos_sinteticos/imagens/metadados.json")
-                           .read_text(encoding="utf-8"))
-    meta_bol = json.loads((raiz / "boletos_sinteticos/imagens/metadados.json")
-                          .read_text(encoding="utf-8"))
+    # boletos/ e recibos/: gabarito.json e imagens/metadados.json na raiz da pasta;
+    # notas_fiscais/: um gabarito por modelo e um metadados.json com as três listas.
+    bases = {"boleto": (raiz / "boletos", "imagens", "boletos", Path("gabarito.json"))}
+    for tipo in ("nfe", "nfce", "nfse"):
+        bases[tipo] = (raiz / "notas_fiscais", tipo, "documentos", Path(tipo, "gabarito.json"))
+    bases["recibo"] = (raiz / "recibos", "imagens", "documentos", Path("gabarito.json"))
+    metadados = {}
     itens = {}
     for tipo, (base, chave_meta, chave_gab, caminho_gab) in bases.items():
-        gabarito = json.loads(caminho_gab(base).read_text(encoding="utf-8"))
+        if base not in metadados:
+            metadados[base] = json.loads((base / "imagens/metadados.json").read_text(encoding="utf-8"))
+        gabarito = json.loads((base / caminho_gab).read_text(encoding="utf-8"))
         por_id = {doc["id"]: doc for doc in gabarito[chave_gab]}
-        metas = meta_bol["imagens"] if tipo == "boleto" else meta_docs[chave_meta]
+        metas = metadados[base][chave_meta]
         for meta in metas:
             for variante in VARIANTES:
                 arquivo = base / meta[variante]
@@ -400,7 +400,7 @@ def main():
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("passo", choices=["coletar", "relatorio"])
     parser.add_argument("--dataset", type=Path, default=DATASET_PADRAO,
-                        help=f"pasta com boletos_sinteticos/ e documentos_sinteticos/ "
+                        help=f"pasta com boletos/, notas_fiscais/ e recibos/ "
                              f"(padrão: {DATASET_PADRAO})")
     parser.add_argument("--saida", type=Path,
                         default=RAIZ_REPO / "resultados" / "experimento1_sintetico",
