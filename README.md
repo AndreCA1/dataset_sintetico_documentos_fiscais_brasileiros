@@ -44,8 +44,8 @@ As 790 imagens estão no [release v1.0](https://github.com/AndreCA1/dataset_sint
 
 | Arquivo | Conteúdo | Tamanho | SHA-256 |
 |---|---|---:|---|
-| [`sinteticos_png.zip`](https://github.com/AndreCA1/dataset_sintetico_documentos_fiscais_brasileiros/releases/download/v1.0/sinteticos_png.zip) | 250 imagens limpas (PNG) | 60 MB | `1a25870cc20253edc4a802ad56c8e6d115edf93feeec048ac1c392031ed18294` |
-| [`sinteticos_fotos_simuladas.zip`](https://github.com/AndreCA1/dataset_sintetico_documentos_fiscais_brasileiros/releases/download/v1.0/sinteticos_fotos_simuladas.zip) | 250 fotos simuladas (JPEG) | 66 MB | `feaef885b2728090769d5b5abf3343ec770b29aacdd51d580584d546bebac8e9` |
+| [`sinteticos_png.zip`](https://github.com/AndreCA1/dataset_sintetico_documentos_fiscais_brasileiros/releases/download/v1.0/sinteticos_png.zip) | 250 imagens limpas (PNG) | 60 MB | `097bab42d0a74a5b5c4fb90df6e54baa814d31a71587bffa2f804e59aa780924` |
+| [`sinteticos_fotos_simuladas.zip`](https://github.com/AndreCA1/dataset_sintetico_documentos_fiscais_brasileiros/releases/download/v1.0/sinteticos_fotos_simuladas.zip) | 250 fotos simuladas (JPEG) | 66 MB | `0af152a851f9f10e03e4195bbb82b511b375b746428f43b674a43cd788b1facf` |
 | [`fotos_reais.zip`](https://github.com/AndreCA1/dataset_sintetico_documentos_fiscais_brasileiros/releases/download/v1.0/fotos_reais.zip) | 290 fotos reais (JPEG) | 726 MB | `578cf8c107a3a53634a19baf0eb427c2fe353d8e8ec3c5ddfcc4488e780dbb6e` |
 
 ```bash
@@ -61,19 +61,25 @@ Para reproduzir as tabelas, as imagens não são necessárias: os relatórios e 
 ```
 dados/
   sinteticos/
-    boletos_sinteticos/
+    boletos/
       gabarito.json              gabarito dos 50 boletos
       html/                      boletos de origem (HTML gerado com o OpenBoleto)
       imagens/
         png/boleto_NNN.png       imagem limpa (sinteticos_png.zip)
         foto/boleto_NNN.jpg      foto simulada (sinteticos_fotos_simuladas.zip)
         metadados.json           caminhos e parâmetros de degradação de cada imagem
-    documentos_sinteticos/
+    notas_fiscais/
       nfe/  nfce/  nfse/         gabarito.json, xml/ e pdf/ de cada nota
-      recibo/                    gabarito.json e html/
       imagens/
         <tipo>/png/<id>.png      imagem limpa (sinteticos_png.zip)
         <tipo>/foto/<id>.jpg     foto simulada (sinteticos_fotos_simuladas.zip)
+        metadados.json           caminhos e parâmetros de degradação de cada imagem
+    recibos/
+      gabarito.json              gabarito dos 50 recibos
+      html/                      recibos de origem (HTML)
+      imagens/
+        png/recibo_NNN.png       imagem limpa (sinteticos_png.zip)
+        foto/recibo_NNN.jpg      foto simulada (sinteticos_fotos_simuladas.zip)
         metadados.json           caminhos e parâmetros de degradação de cada imagem
   fotos_reais/
     lista.csv                    os 145 documentos fotografados
@@ -128,7 +134,7 @@ Cada item de `imagens/metadados.json` traz `id`, `png`, `foto`, `png_tamanho_px`
  "qualidade_jpeg": 76}
 ```
 
-A semente da degradação (42) e a escala de captura também estão no arquivo.
+Em `boletos/` e `recibos/`, os itens ficam na lista `imagens`; em `notas_fiscais/`, há uma lista por modelo (`nfe`, `nfce`, `nfse`). A semente da degradação (42) e a escala de captura também estão no arquivo.
 
 ### Texto reconhecido (`ocr.jsonl` e `capturas.jsonl`)
 
@@ -209,13 +215,15 @@ Os geradores ficam em `scripts/geradores/` e devem ser executados de dentro da p
 - **Boletos:** `php gerar_boletos.php <caminho_do_openboleto> <pasta_saida>` gera os HTML e o gabarito, com a biblioteca [OpenBoleto](https://github.com/openboleto/openboleto) (MIT). Depois, `gerar_imagens.py` gera o PNG e a foto simulada (Playwright/Chromium, Pillow, NumPy). `validar.py` confere os dígitos verificadores e o fator de vencimento, e `validar_barras.py` lê os códigos de barras (pyzbar e libzbar).
 - **Notas e recibos:** `gerar_notas.py` monta o XML no leiaute oficial e gera o PDF com a biblioteca [BrazilFiscalReport](https://github.com/Engenere/BrazilFiscalReport) 1.4.0 (LGPL-3.0). `gerar_recibos.py` gera o HTML dos recibos (num2words). `gerar_imagens.py` rasteriza os PDFs a 200 dpi (PyMuPDF), captura os HTML (Playwright) e aplica a mesma degradação dos boletos (`degradacao.py`). `validar.py` confere os campos, os totais e os códigos de barras.
 
-Exemplo para os documentos:
+Exemplo para as notas e os recibos:
 
 ```bash
-cd dados/sinteticos/documentos_sinteticos
+cd dados/sinteticos/notas_fiscais
 python3 ../../../scripts/geradores/documentos/gerar_notas.py .
-python3 ../../../scripts/geradores/documentos/gerar_recibos.py .
 python3 ../../../scripts/geradores/documentos/gerar_imagens.py .
+cd ../recibos
+python3 ../../../scripts/geradores/documentos/gerar_recibos.py .
+python3 ../../../scripts/geradores/documentos/gerar_imagens.py . --tipos recibo
 ```
 
 As bibliotecas OpenBoleto e BrazilFiscalReport não são redistribuídas aqui; instale-as a partir dos repositórios originais. Os logotipos de bancos que aparecem nos boletos vêm do OpenBoleto e pertencem aos respectivos bancos.
