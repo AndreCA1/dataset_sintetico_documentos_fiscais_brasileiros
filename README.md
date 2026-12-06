@@ -20,7 +20,7 @@ As imagens ficam fora do git, em três arquivos zip anexados ao [release v1.0](h
 |---|---:|---|---|
 | **1. Sintético** | 500 (250 PNG limpos + 250 fotos simuladas) | Imagens geradas por script; a foto simulada aplica perspectiva, rotação de até ±4°, iluminação desigual, ruído, desfoque e compressão JPEG | Emulador do Android Studio (perfil Medium Phone, Android 15, x86_64 com Google Play) |
 | **2. Fotos reais** | 290 (145 documentos × 2 modos) | Documentos impressos e fotografados num Xiaomi Redmi Note 13 Pro 5G, pela câmera comum e pelo scanner de documentos do ML Kit (modo completo) | No próprio celular |
-| **3. Pré-processamento** | 1.305 (145 fotos da câmera comum × 9 variantes) | Fotos da câmera comum tratadas com OpenCV antes do OCR | No celular |
+| **3. Pré-processamento** | 1.305 (145 fotos da câmera comum × 9 variantes) | Fotos da câmera comum tratadas com OpenCV antes do OCR | Emulador do Android Studio, o mesmo do experimento 1 |
 
 Os 145 documentos do experimento 2 saíram de um sorteio de 30 por modelo, feito com a semente **20261115** (`scripts/montar_impressao.py`). O sorteio deu 150 documentos. Cinco deles, as NFS-e nº 044 a 048 (`nfse_026` a `nfse_030`), foram sorteados mas não foram impressos, e por isso ficaram fora da amostra.
 
@@ -233,8 +233,8 @@ As bibliotecas OpenBoleto e BrazilFiscalReport não são redistribuídas aqui; i
 | Componente | Versão |
 |---|---|
 | Reconhecimento de texto | Google ML Kit, pacote Flutter `google_mlkit_text_recognition` 0.17.1 |
-| Aparelho (experimentos 2 e 3) | Xiaomi Redmi Note 13 Pro 5G (2312DRA50G) |
-| Emulador (experimento 1) | Android Studio, perfil Medium Phone, Android 15, x86_64 com Google Play |
+| Aparelho (experimento 2 e fotos do experimento 3) | Xiaomi Redmi Note 13 Pro 5G (2312DRA50G) |
+| Emulador (experimentos 1 e 3) | Android Studio, perfil Medium Phone, Android 15, x86_64 com Google Play |
 | Python | 3.13 (relatórios e pré-processamento); 3.12 (análises estatísticas) |
 | OpenCV | 5.0.0 (`opencv-python-headless` 5.0.0.93), NumPy 2.5 |
 | SciPy / NumPy (análises) | 1.16.0 / 2.2.3 |
